@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Client visuals kept aside until the client agrees to their publication (see README)
+prive/
+
+# Firebase CLI cache and logs
+.firebase/
+firebase-debug.log*

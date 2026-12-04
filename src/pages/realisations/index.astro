@@ -1,0 +1,233 @@
+---
+// Projects grouped by offer, with a menu on the left (on top on phones) that follows the reading.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Capture from '../../components/Capture.astro';
+import ProjetCarte from '../../components/ProjetCarte.astro';
+import Comparateur from '../../components/interactif/Comparateur.astro';
+import Contact from '../../components/Contact.astro';
+import { OFFRES } from '../../data/offres';
+import { projetParSlug, projetsPour } from '../../data/projets';
+
+
+// Under Applications, the pure software projects first; Chez Feroudj (its software and bot) last.
+const applications = projetsPour('applications').sort(
+  (a, b) => Number(a.slug === 'chez-feroudj') - Number(b.slug === 'chez-feroudj'),
+);
+const feroudj = projetParSlug('chez-feroudj')!;
+const vueCommerces = feroudj.parOffre!.commerces!;
+const vueVitrines = feroudj.parOffre!.vitrines!;
+const paiement = feroudj.captures[1];
+
+const compte = (id: (typeof OFFRES)[number]['id']) => projetsPour(id).length;
+const pluriel = (n: number) => `${n} projet${n > 1 ? 's' : ''}`;
+---
+
+<Base title="Réalisations" description="Nos projets en service, par offre : logiciels et applications, équipement de restaurants, vitrines et visuels.">
+  <section class="hero aurora">
+    <div class="shell">
+      <p class="eyebrow" data-reveal>Réalisations</p>
+      <h1 class="title-xl">Des projets en service.</h1>
+      <p class="lead" data-reveal data-delay="0.2">Un restaurant équipé de la vitrine à la cuisine, une plateforme web, une application Android, un jeu dans Telegram et des bots.</p>
+    </div>
+  </section>
+
+  <div class="shell layout">
+    <aside class="sommaire">
+      <nav aria-label="Réalisations par offre">
+        <p class="sommaire-titre">Par offre</p>
+        <ul>
+          {OFFRES.map((o) => (
+            <li>
+              <a href={`#${o.id}`} data-sommaire={o.id}>
+                <span class="sommaire-icone"><Image src={o.illustration} alt="" width={48} height={48} densities={[1, 2]} /></span>
+                <span class="sommaire-texte">
+                  <strong><span class="long">{o.nom}</span><span class="court">{o.court}</span></strong>
+                  <small>{pluriel(compte(o.id))}</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="button button--primary sommaire-cta" href="#contact">Parler de votre projet <Icon name="arrow" size={16} /></a>
+      </nav>
+    </aside>
+
+    <div class="contenu">
+      <!-- Logiciels & applications -->
+      <section id="applications" class="groupe" data-groupe="applications" aria-labelledby="titre-applications">
+        <header class="groupe-head">
+          <p class="eyebrow eyebrow--caps">{pluriel(compte('applications'))}</p>
+          <h2 id="titre-applications" class="title-lg">Logiciels & applications</h2>
+          <p class="lead">Plateformes web, applications Android, bots et Mini Apps Telegram.</p>
+          <a class="text-link" href="/applications/">Voir l’offre <Icon name="arrow" size={16} /></a>
+        </header>
+        <div class="grille" data-stagger="0.1">
+          {applications.map((p) => <ProjetCarte projet={p} offre="applications" />)}
+        </div>
+      </section>
+
+      <!-- Commerces & restaurants -->
+      <section id="commerces" class="groupe" data-groupe="commerces" aria-labelledby="titre-commerces">
+        <header class="groupe-head">
+          <p class="eyebrow eyebrow--caps">{pluriel(compte('commerces'))}</p>
+          <h2 id="titre-commerces" class="title-lg">Commerces & restaurants</h2>
+          <p class="lead">Commande, borne, caisse, terminal de paiement et écrans, fournis et installés sur place.</p>
+          <a class="text-link" href="/commerces/">Voir l’offre <Icon name="arrow" size={16} /></a>
+        </header>
+        <article class="vedette" data-reveal>
+          <div class="vedette-media vedette-media--duo">
+            <Capture capture={vueCommerces.couverture} sizes="(max-width: 960px) 90vw, 40vw" />
+            <Capture capture={paiement} class="second" sizes="(max-width: 960px) 55vw, 22vw" />
+          </div>
+          <div class="vedette-copy">
+            <h3 class="title-md">Chez Feroudj</h3>
+            <p>{vueCommerces.resume}</p>
+            <ul class="checklist">
+              {vueCommerces.points!.map((x) => <li><Icon name="check" size={18} /> <span>{x}</span></li>)}
+            </ul>
+            <div class="actions">
+              <a class="button button--primary" href="/realisations/chez-feroudj/">Voir le projet <Icon name="arrow" size={17} /></a>
+              <a class="button button--secondary" href="https://commander.chezferoudj.fr/" rel="noopener">Commande en ligne <Icon name="external" size={16} /></a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Vitrines & visuels -->
+      <section id="vitrines" class="groupe" data-groupe="vitrines" aria-labelledby="titre-vitrines">
+        <header class="groupe-head">
+          <p class="eyebrow eyebrow--caps">{pluriel(compte('vitrines'))}</p>
+          <h2 id="titre-vitrines" class="title-lg">Vitrines & visuels</h2>
+          <p class="lead">Visuels créés ou améliorés, aux mesures exactes de chaque surface, imprimés et posés.</p>
+          <a class="text-link" href="/vitrines/">Voir l’offre <Icon name="arrow" size={16} /></a>
+        </header>
+        <article class="vedette" data-reveal>
+          <div class="vedette-media">
+            <Comparateur />
+          </div>
+          <div class="vedette-copy">
+            <h3 class="title-md">Les vitrines de Chez Feroudj</h3>
+            <p>{vueVitrines.resume}</p>
+            <p class="note">Les visuels ci-contre sont ceux d’une enseigne d’exemple.</p>
+            <ul class="checklist">
+              {vueVitrines.points!.map((x) => <li><Icon name="check" size={18} /> <span>{x}</span></li>)}
+            </ul>
+            <Capture capture={vueVitrines.couverture} sizes="(max-width: 960px) 90vw, 30vw" class="planche" />
+            <div class="actions">
+              <a class="button button--primary" href="/realisations/chez-feroudj/">Voir le projet <Icon name="arrow" size={17} /></a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <Contact />
+</Base>
+
+<style>
+  .note { color: var(--muted); font-size: .86rem; font-style: italic; }
+  .hero { padding-block: clamp(44px, 6vw, 88px) clamp(28px, 4vw, 48px); background: radial-gradient(ellipse at 75% 0%, #e9f1ff, #fff 60%); border-bottom: 1px solid var(--line); }
+  .hero .shell { display: grid; gap: 16px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+    padding-block: clamp(32px, 4vw, 56px) var(--section-y);
+  }
+
+  /* Left menu */
+  .sommaire { position: sticky; top: 100px; }
+  .sommaire-titre { margin-bottom: 10px; color: var(--muted); font-size: .76rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+  .sommaire ul { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .sommaire a[data-sommaire] {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background .18s, border-color .18s;
+  }
+  .sommaire-icone { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--ice); transition: background .3s, transform .5s var(--ease-spring); }
+  .sommaire-icone :global(img) { width: 46px; height: 46px; max-width: none; filter: drop-shadow(0 4px 6px #1d3f8033); }
+  .sommaire-texte { display: grid; gap: 1px; }
+  .sommaire strong { font-size: .93rem; line-height: 1.25; }
+  .sommaire small { color: var(--muted); font-size: .78rem; }
+  .court { display: none; }
+  .sommaire a[aria-current='true'] { border-color: var(--btn-selected-edge); background: var(--btn-selected); box-shadow: 0 3px 10px -6px #25509a66; }
+  .sommaire a[aria-current='true'] .sommaire-icone { background: linear-gradient(150deg, #dbe8ff, #b9d0ff); transform: scale(1.08) rotate(-4deg); }
+  .sommaire a[aria-current='true'] strong { color: var(--blue-deep); }
+  .sommaire-cta { width: 100%; margin-top: 18px; }
+  @media (hover: hover) and (pointer: fine) {
+    .sommaire a[data-sommaire]:not([aria-current='true']):hover { background: var(--paper); border-color: var(--line); }
+  }
+
+  /* Groups */
+  .contenu { display: grid; gap: clamp(56px, 7vw, 96px); min-width: 0; }
+  .groupe-head { display: grid; gap: 10px; justify-items: start; margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .groupe-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); }
+  .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+
+  /* Showcase of a single project */
+  .vedette { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(22px, 3.5vw, 44px); align-items: start; }
+  .vedette-media { min-width: 0; }
+  .vedette-media--duo { position: relative; padding: 0 10% 22% 0; }
+  .vedette-media--duo :global(.second) { position: absolute; right: 0; bottom: 0; width: 58%; transform: rotate(2.5deg); }
+  .vedette-copy { display: grid; gap: 14px; justify-items: start; }
+  .vedette-copy > p { color: var(--muted); }
+  .vedette-copy .checklist { width: 100%; }
+  .vedette-copy :global(.planche) { width: 100%; }
+
+  @media (max-width: 1100px) {
+    .vedette { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Phones and tablets: the menu becomes three buttons on top */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .sommaire { position: static; }
+    .sommaire-titre, .sommaire-cta { display: none; }
+    .sommaire ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sommaire a[data-sommaire] { grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 10px 6px; border-color: var(--line); text-align: center; }
+    .long { display: none; }
+    .court { display: inline; }
+  }
+  @media (max-width: 600px) {
+    .grille { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  // Highlights the menu entry of the group being read. Without the script, the links still work.
+  const liens = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-sommaire]')].map((a) => [a.dataset.sommaire!, a]),
+  );
+  const marquer = (id: string) => liens.forEach((a, cle) => a.setAttribute('aria-current', String(cle === id)));
+
+  liens.forEach((a, id) => a.addEventListener('click', () => marquer(id)));
+
+  const visibles = new Set<string>();
+  const observateur = new IntersectionObserver(
+    (entrees) => {
+      entrees.forEach((e) => {
+        const id = (e.target as HTMLElement).dataset.groupe!;
+        if (e.isIntersecting) visibles.add(id);
+        else visibles.delete(id);
+      });
+      // The first group (in page order) that crosses the reading line wins.
+      const actif = [...liens.keys()].find((id) => visibles.has(id));
+      if (actif) marquer(actif);
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-groupe]').forEach((g) => observateur.observe(g));
+  marquer([...liens.keys()][0]);
+</script>

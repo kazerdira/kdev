@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Comparateur from '../components/interactif/Comparateur.astro';
+import BentoVitrines from '../components/BentoVitrines.astro';
+import Bande from '../components/Bande.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import panneau1 from '../assets/demo/panneaux/panneau-1.webp';
+import panneau2 from '../assets/demo/panneaux/panneau-2.webp';
+import panneau3 from '../assets/demo/panneaux/panneau-3.webp';
+import panneau4 from '../assets/demo/panneaux/panneau-4.webp';
+
+const FORMULES = [
+  {
+    nom: 'Design',
+    pour: 'Vous avez déjà votre imprimeur.',
+    inclus: ['Visuel créé ou amélioré', 'Adapté aux mesures de chaque surface', 'Fichiers PDF à la taille réelle'],
+  },
+  {
+    nom: 'Design + impression',
+    pour: 'Vous posez vous-même.',
+    inclus: ['Tout ce qui est dans Design', 'Impression sur le bon support', 'Livraison des visuels imprimés'],
+  },
+  {
+    nom: 'Clé en main',
+    pour: 'Vous ne vous occupez de rien.',
+    inclus: ['Relevé des mesures sur place', 'Design et impression', 'Pose sur vos vitrines'],
+    phare: true,
+  },
+];
+
+const SUPPORTS = ['Vitrines', 'Portes', 'Panneaux jusqu’à 2,50 m', 'Stickers', 'Menus', 'Affiches', 'Écrans TV'];
+
+// Four panels at their real proportions (width in cm, all 250 cm high), the same set as for Chez Feroudj,
+// shown with Braise, a fictional restaurant.
+const PANNEAUX = [
+  { src: panneau1, largeur: 82, alt: 'Panneau « Burgers » avec le prix du menu et le QR code de commande' },
+  { src: panneau2, largeur: 82, alt: 'Panneau « Pizzas au feu de bois » avec le QR code de commande' },
+  { src: panneau3, largeur: 44, alt: 'Panneau étroit « Tacos » et « Bowls »' },
+  { src: panneau4, largeur: 44, alt: 'Panneau étroit « Menus » : burger, frites et boisson' },
+];
+
+const FAQ = [
+  { q: 'Je n’ai pas de visuel.', r: 'Nous le créons pour vous, à partir de votre logo et de vos produits.' },
+  { q: 'Mon image est petite ou floue.', r: 'Nous la reconstruisons en haute définition, aux proportions de votre vitre.' },
+  { q: 'Vous venez prendre les mesures ?', r: 'Oui, dans le Val-de-Marne et l’est parisien. Ailleurs, vous nous envoyez les mesures en suivant un guide simple.' },
+  { q: 'Je veux seulement les fichiers.', r: 'C’est la formule Design : vous gardez votre imprimeur et votre poseur.' },
+  { q: 'Quel délai ?', r: 'Il dépend du nombre de surfaces et de la date du relevé. Il est fixé dans le devis.' },
+];
+---
+
+<Base
+  title="Vitrines, panneaux et visuels grand format"
+  description="Création ou amélioration de vos visuels, relevé des mesures, fichiers prêts à imprimer, impression et pose de vos vitrines, dans le Val-de-Marne et l’est parisien."
+>
+  <PageHero
+    eyebrow="Vitrines & visuels"
+    titre="Vos vitrines, nettes à la taille réelle."
+    lead="Nous créons vos visuels ou améliorons ceux que vous avez, nous les adaptons aux mesures exactes de chaque vitre, puis nous nous occupons de l’impression et de la pose. Ou nous vous remettons seulement les fichiers."
+    principal={{ href: '#contact', label: 'Habiller ma vitrine' }}
+    secondaire={{ href: '#formules', label: 'Voir les formules' }}
+  >
+    <Comparateur slot="visuel" />
+  </PageHero>
+
+  <section id="formules" class="section">
+    <div class="shell">
+      <div class="section-head section-head--split">
+        <h2 class="title-lg">Trois formules, au choix.</h2>
+        <p class="lead" data-reveal>Vous choisissez jusqu’où nous allons. Le devis suit votre choix.</p>
+      </div>
+      <ol class="formules" data-stagger="0.12">
+        {FORMULES.map((f, i) => (
+          <li class:list={{ phare: f.phare }} data-tilt="5" data-spot>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            {f.phare && <span class="ruban">Le plus simple</span>}
+            <h3 class="title-md">{f.nom}</h3>
+            <p class="pour">{f.pour}</p>
+            <ul class="checklist">
+              {f.inclus.map((x) => <li><Icon name="check" size={18} /> <span>{x}</span></li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tint services">
+    <div class="shell">
+      <div class="section-head section-head--split">
+        <h2 class="title-lg">Ce que nous faisons.</h2>
+        <p class="lead" data-reveal>Chaque étape en images, avec Braise, une enseigne d’exemple.</p>
+      </div>
+      <BentoVitrines />
+    </div>
+    <div class="supports">
+      <p class="shell eyebrow eyebrow--caps" data-reveal>Sur tous vos supports</p>
+      <Bande mots={SUPPORTS} />
+    </div>
+  </section>
+
+  <section class="section section--nuit realisation" aria-labelledby="realisation-titre">
+    <div class="shell">
+      <div class="section-head section-head--split">
+        <div class="titre-bloc">
+          <p class="eyebrow eyebrow--caps" data-reveal>Exemple</p>
+          <h2 id="realisation-titre" class="title-lg">Quatre panneaux, <span class="accent">2,50 m de haut.</span></h2>
+        </div>
+        <p class="lead" data-reveal>Deux de 82 cm et deux de 44 cm, composés aux dimensions exactes, avec le QR code qui ouvre la commande en ligne. C’est le travail réalisé pour le restaurant Chez Feroudj, montré ici avec Braise, une enseigne d’exemple.</p>
+      </div>
+
+      <div class="panneaux" data-stagger="0.14">
+        {PANNEAUX.map((p, i) => (
+          <figure style={`--l: ${p.largeur}`}>
+            <div class="panneau" data-parallax={i % 2 ? '0.08' : '-0.06'}>
+              <Image src={p.src} alt={p.alt} widths={[p.largeur * 3, p.largeur * 6]} sizes={`${p.largeur * 3}px`} />
+            </div>
+            <figcaption><b>{p.largeur}</b><span class="hauteur"> × 250</span> cm</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="actions realisation-actions" data-reveal>
+        <a class="button button--primary" href="/realisations/chez-feroudj/">Voir le projet <Icon name="arrow" size={18} /></a>
+        <a class="button button--ghost" href="#contact">Habiller ma vitrine <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={FAQ} />
+  <Contact sujet="vitrines" />
+</Base>
+
+<style>
+  .formules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); padding: 0; list-style: none; }
+  .formules > li {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    overflow: hidden;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .formules > li.phare { border-color: transparent; color: #fff; background: linear-gradient(150deg, #2350e6, #1338b8 55%, #0f2a8c); box-shadow: 0 30px 60px -30px #1849dcb3; }
+  .formules > li.phare .pour { color: #c9d8ff; }
+  .formules > li.phare .num { color: #9fc0ff; }
+  .formules > li.phare :global(.checklist li) { border-color: #ffffff2e; }
+  .formules > li.phare :global(.checklist svg) { color: #9fc0ff; }
+  .ruban { position: absolute; top: 22px; right: 22px; color: #9fc0ff; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .num { color: var(--blue); font: 800 2.6rem/1 var(--font-display); letter-spacing: -.05em; opacity: .9; }
+  .pour { color: var(--muted); margin-bottom: 6px; }
+
+  .services { padding-bottom: clamp(28px, 4vw, 48px); }
+  .supports { display: grid; gap: 10px; margin-top: clamp(48px, 7vw, 88px); }
+
+  .realisation .titre-bloc { display: grid; gap: 14px; }
+  .panneaux {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(10px, 2vw, 26px);
+    margin-top: clamp(12px, 2vw, 24px);
+  }
+  .panneaux figure { flex: 0 1 calc(var(--l) * 2.5px); display: grid; gap: 14px; margin: 0; }
+  .panneau { border-radius: 4px; box-shadow: 0 40px 60px -30px #000, 0 0 0 1px #ffffff1f; transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
+  .panneau :global(img) { width: 100%; height: auto; border-radius: 4px; -webkit-box-reflect: below 10px linear-gradient(transparent 82%, #ffffff1f); }
+  .panneaux figcaption { color: var(--night-muted); font: 500 .8rem/1.2 var(--font-mono); text-align: center; }
+  .panneaux figcaption b { color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .panneaux figure:hover .panneau { box-shadow: 0 50px 80px -30px #000, 0 0 0 1px #ffc45a80, 0 0 60px -10px #ff8a1f66; }
+  }
+  .realisation-actions { justify-content: center; margin-top: clamp(64px, 8vw, 96px); }
+
+  @media (max-width: 960px) {
+    .formules { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .panneaux { gap: 6px; }
+    .hauteur { display: none; } /* "44 cm": the 250 cm height is in the text above */
+  }
+</style>

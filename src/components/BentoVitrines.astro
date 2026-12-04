@@ -1,0 +1,321 @@
+---
+// "What we do" for shop windows: six tiles, each one shows its service in motion, with the visuals of Braise,
+// a fictional restaurant (src/assets/demo, made by outils/visuels-demo).
+// The animations are CSS, started by the "is-vu" class (motion.ts) only while the tile is on screen.
+import { Image } from 'astro:assets';
+import burger from '../assets/demo/produits/burger-double.webp';
+import tacos from '../assets/demo/produits/tacos.webp';
+import bowl from '../assets/demo/produits/bowl.webp';
+import pizza from '../assets/demo/produits/pizza.webp';
+import logo from '../assets/demo/produits/logo.webp';
+import qr from '../assets/demo/produits/qr.webp';
+import panneau1 from '../assets/demo/panneaux/panneau-1.webp';
+import panneau2 from '../assets/demo/panneaux/panneau-2.webp';
+
+const DIAPOS = [
+  { src: burger, nom: 'Big Burger' },
+  { src: tacos, nom: 'French tacos' },
+  { src: bowl, nom: 'Bowls' },
+  { src: pizza, nom: 'Pizzas maison' },
+];
+---
+
+<div class="bento" data-stagger="0.1">
+  <!-- 1. Creation: the products fly in and settle into a composition -->
+  <article class="tuile tuile--chaude t-creation" data-vu data-spot>
+    <div class="scene compo" aria-hidden="true">
+      <span class="etincelles"></span>
+      <Image src={logo} alt="" width={150} densities={[1, 2]} class="c-logo" />
+      <strong class="c-titre">Fait maison</strong>
+      <Image src={qr} alt="" width={90} densities={[1, 2]} class="c-qr" />
+      <Image src={bowl} alt="" width={200} densities={[1, 2]} class="c-crousty" />
+      <Image src={burger} alt="" width={230} densities={[1, 2]} class="c-burger" />
+      <Image src={tacos} alt="" width={230} densities={[1, 2]} class="c-tacos" />
+    </div>
+    <div class="texte">
+      <h3>Création de visuels</h3>
+      <p>À partir de vos photos et de votre logo, ou entièrement créés pour vous, y compris avec l’IA.</p>
+    </div>
+  </article>
+
+  <!-- 2. Enhancement: a scan line turns the small blurry picture into a sharp one -->
+  <article class="tuile t-hd" data-vu data-spot>
+    <div class="scene hd" aria-hidden="true">
+      <Image src={pizza} alt="" width={34} class="hd-avant" />
+      <div class="hd-apres"><Image src={pizza} alt="" width={420} densities={[1, 2]} /></div>
+      <span class="hd-ligne"></span>
+      <span class="hd-label hd-label--avant">Avant · 34 px</span>
+      <span class="hd-label hd-label--apres">Après · haute définition</span>
+    </div>
+    <div class="texte">
+      <h3>Amélioration de vos images</h3>
+      <p>Une image prévue pour l’écran devient floue sur une vitre de deux mètres. Nous la passons en haute définition pour qu’elle reste nette.</p>
+    </div>
+  </article>
+
+  <!-- 3. Survey: the dimension lines draw themselves on the shop front -->
+  <article class="tuile t-releve" data-vu data-spot>
+    <div class="scene releve" aria-hidden="true">
+      <svg viewBox="0 0 320 210" fill="none">
+        <g class="facade">
+          <rect x="24" y="40" width="272" height="156" rx="3" />
+          <line x1="24" y1="58" x2="296" y2="58" />
+          <rect x="40" y="70" width="168" height="114" rx="2" />
+          <line x1="124" y1="70" x2="124" y2="184" />
+          <rect x="222" y="70" width="60" height="126" rx="2" />
+          <circle cx="232" cy="134" r="3" />
+        </g>
+        <g class="cote cote--h">
+          <line x1="40" y1="22" x2="208" y2="22" />
+          <line x1="40" y1="15" x2="40" y2="29" /><line x1="208" y1="15" x2="208" y2="29" />
+        </g>
+        <g class="cote cote--v">
+          <line x1="306" y1="70" x2="306" y2="184" />
+          <line x1="299" y1="70" x2="313" y2="70" /><line x1="299" y1="184" x2="313" y2="184" />
+        </g>
+        <rect class="zone" x="46" y="76" width="72" height="102" rx="2" />
+      </svg>
+      <span class="mesure mesure--h"><b data-count="182">182</b> cm</span>
+      <span class="mesure mesure--v"><b data-count="114">114</b> cm</span>
+    </div>
+    <div class="texte">
+      <h3>Relevé sur place</h3>
+      <p>Les dimensions au centimètre, montants et poignées compris.</p>
+    </div>
+  </article>
+
+  <!-- 4. Layout to measure: an 82 × 250 cm panel slides behind its guides -->
+  <article class="tuile t-cotes" data-vu data-spot>
+    <div class="scene cotes" aria-hidden="true">
+      <div class="panneau-fenetre">
+        <Image src={panneau1} alt="" width={240} densities={[1, 2]} class="panneau-defile" />
+        <span class="guide guide--g"></span><span class="guide guide--d"></span><span class="guide guide--m"></span>
+      </div>
+      <span class="cote-lbl cote-lbl--h">82 cm</span>
+      <span class="cote-lbl cote-lbl--v">250 cm</span>
+    </div>
+    <div class="texte">
+      <h3>Mise en page aux cotes</h3>
+      <p>Des textes lisibles depuis la rue, un logo net, un QR code testé de loin.</p>
+    </div>
+  </article>
+
+  <!-- 5. Print and fit: the panel comes out of the printer -->
+  <article class="tuile t-impression" data-vu data-spot>
+    <div class="scene impression" aria-hidden="true">
+      <div class="imprimante"><span class="fente"></span><span class="voyant"></span></div>
+      <div class="feuille"><div class="papier"><Image src={panneau2} alt="" width={240} densities={[1, 2]} /></div></div>
+      <span class="tete"></span>
+    </div>
+    <div class="texte">
+      <h3>Impression et pose</h3>
+      <p>Le bon support pour chaque surface, imprimé et posé chez vous.</p>
+    </div>
+  </article>
+
+  <!-- 6. Videos for screens: a TV plays the menus -->
+  <article class="tuile tuile--nuit t-tv" data-vu data-spot>
+    <div class="tv-cadre" aria-hidden="true">
+      <div class="tv">
+        <div class="tv-ecran">
+          {DIAPOS.map((d) => (
+            <div class="diapo">
+              <Image src={d.src} alt="" width={300} densities={[1, 2]} />
+              <strong>{d.nom}</strong>
+            </div>
+          ))}
+          <Image src={logo} alt="" width={44} densities={[1, 2]} class="tv-logo" />
+          <span class="tv-progres"></span>
+        </div>
+      </div>
+      <span class="tv-pied"></span>
+    </div>
+    <div class="texte">
+      <p class="eyebrow eyebrow--caps">Écrans TV</p>
+      <h3>Vidéos pour écrans</h3>
+      <p>Vos menus et vos publicités en vidéo, pour les TV de votre commerce. Nous les préparons au format de chaque écran et les mettons à jour avec vous.</p>
+    </div>
+  </article>
+</div>
+
+<style>
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .tuile {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .t-creation { grid-column: span 7; }
+  .t-hd { grid-column: span 5; }
+  .t-releve, .t-cotes, .t-impression { grid-column: span 4; }
+  .t-tv { grid-column: span 12; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: none; align-items: center; }
+
+  .scene { position: relative; height: clamp(250px, 26vw, 330px); overflow: hidden; }
+  .texte { display: grid; gap: 6px; align-content: start; padding: 18px 22px 22px; }
+  .texte h3 { font: 700 1.22rem/1.2 var(--font-display); letter-spacing: -.02em; }
+  .texte p { color: var(--muted); font-size: .92rem; }
+
+  .tuile--chaude { border-color: #5a1a14; background: #1a0605; }
+  .tuile--chaude .texte h3, .tuile--nuit .texte h3 { color: #fff; }
+  .tuile--chaude .texte p { color: #e4c1b6; }
+  .tuile--nuit { border-color: #1d2c4d; background: var(--night); }
+  .tuile--nuit .texte p { color: var(--night-muted); }
+  .tuile--nuit .eyebrow { color: var(--sky); }
+
+  /* ---------- 1. Composition ---------- */
+  .compo { height: clamp(280px, 30vw, 380px); background: radial-gradient(circle at 50% 38%, #8c2417 0%, #4a0e0a 45%, #1a0605 85%); }
+  .compo :global(img) { position: absolute; height: auto; filter: drop-shadow(0 14px 18px #0009); }
+  .compo :global(.c-logo) { left: 50%; top: 5%; width: 13%; margin-left: -6.5%; border-radius: 50%; }
+  .c-titre {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 31%;
+    text-align: center;
+    font: 800 clamp(1.5rem, 3.2vw, 2.6rem)/1 var(--font-display);
+    letter-spacing: -.03em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff3c4, #ffc45a 55%, #ff8a1f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px #ff8a1f80);
+  }
+  .compo :global(.c-qr) { right: 5%; top: 7%; width: 14%; border-radius: 50%; rotate: 8deg; }
+  .compo :global(.c-burger) { left: 4%; bottom: -4%; width: 36%; }
+  .compo :global(.c-tacos) { right: 1%; bottom: -2%; width: 37%; rotate: -10deg; }
+  .compo :global(.c-crousty) { left: 33%; bottom: -10%; width: 31%; }
+  /* Embers rising. */
+  .etincelles, .etincelles::before, .etincelles::after {
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffb347;
+    box-shadow: 40px 0 #ff9d2e, 120px -30px #ffcf70, 210px -10px #ff9d2e, 300px -50px #ffb347, 390px -20px #ffd38a, 470px -40px #ff9d2e, 560px 0 #ffcf70, 640px -30px #ffb347;
+    opacity: 0;
+  }
+  .etincelles::before, .etincelles::after { content: ''; left: 20px; }
+  .etincelles::after { left: 60px; }
+
+  .t-creation.is-vu :global(.c-logo) { animation: arrive 1s .05s var(--ease-spring) both; --dy: -60px; --r: -20deg; }
+  .t-creation.is-vu .c-titre { animation: titre 1s .35s var(--ease-out) both; }
+  .t-creation.is-vu :global(.c-qr) { animation: arrive .9s .55s var(--ease-spring) both, flotte 5s 1.5s ease-in-out infinite; --dx: 80px; --dy: -40px; --r: 40deg; }
+  .t-creation.is-vu :global(.c-burger) { animation: arrive 1s .2s var(--ease-spring) both, flotte 6s 1.4s ease-in-out infinite; --dx: -140px; --dy: 60px; --r: -25deg; }
+  .t-creation.is-vu :global(.c-tacos) { animation: arrive 1s .3s var(--ease-spring) both, flotte 6.5s 1.8s ease-in-out infinite; --dx: 140px; --dy: 70px; --r: 25deg; }
+  .t-creation.is-vu :global(.c-crousty) { animation: arrive 1s .45s var(--ease-spring) both, flotte 7s 2s ease-in-out infinite; --dy: 140px; --r: 0deg; }
+  .t-creation.is-vu .etincelles, .t-creation.is-vu .etincelles::before, .t-creation.is-vu .etincelles::after { animation: braise 4.5s linear infinite; }
+  .t-creation.is-vu .etincelles::before { animation-delay: -1.5s; }
+  .t-creation.is-vu .etincelles::after { animation-delay: -3s; }
+  @keyframes arrive { from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--r, 0)) scale(.55); filter: blur(10px) drop-shadow(0 14px 18px #0009); } }
+  @keyframes titre { from { opacity: 0; letter-spacing: .4em; filter: blur(8px) drop-shadow(0 0 18px #ff8a1f80); } }
+  @keyframes braise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-380px) translateX(30px); } }
+
+  /* ---------- 2. Before / after ---------- */
+  .hd { background: radial-gradient(circle at 50% 50%, #fff, #eef4ff 60%, #dde8fb); }
+  .hd :global(.hd-avant), .hd-apres { position: absolute; inset: 8% 14%; width: 72%; height: 84%; }
+  .hd :global(.hd-avant) { object-fit: contain; image-rendering: pixelated; filter: saturate(.8); }
+  .hd-apres { clip-path: inset(0 0 0 52%); }
+  .hd-apres :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .hd-ligne { position: absolute; top: 0; bottom: 0; left: 52%; width: 2px; background: var(--blue); box-shadow: 0 0 0 4px #1849dc22, 0 0 24px 4px #3d6bff99; }
+  .hd-label { position: absolute; bottom: 12px; padding: 3px 8px; border-radius: 6px; color: var(--ink); background: #ffffffd9; font-size: .72rem; font-weight: 650; backdrop-filter: blur(6px); }
+  .hd-label--avant { left: 12px; }
+  .hd-label--apres { right: 12px; color: var(--blue-deep); }
+  .t-hd.is-vu .hd-apres { animation: hd-clip 5.5s ease-in-out infinite; }
+  .t-hd.is-vu .hd-ligne { animation: hd-ligne 5.5s ease-in-out infinite; }
+  @keyframes hd-clip { 0%, 8% { clip-path: inset(0 0 0 100%); } 50%, 62% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+  @keyframes hd-ligne { 0%, 8% { left: 100%; } 50%, 62% { left: 0%; } 100% { left: 100%; } }
+
+  /* ---------- 3. Survey drawing ---------- */
+  .releve { display: grid; place-items: center; background: linear-gradient(180deg, #f8fbff, #edf3ff); }
+  .releve svg { width: 86%; overflow: visible; }
+  .facade * { stroke: #9fb6dc; stroke-width: 1.6; }
+  .cote line { stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; }
+  .zone { fill: #3d6bff14; stroke: var(--blue-bright); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .mesure { position: absolute; color: var(--blue-deep); font: 650 .86rem/1 var(--font-mono); background: #ffffffe6; padding: 3px 6px; border-radius: 5px; }
+  .mesure--h { top: 11%; left: 32%; }
+  .mesure--v { right: 4px; top: 50%; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .t-releve.is-vu .facade * { stroke-dasharray: 700; animation: trace 1.8s var(--ease-out) both; }
+  .t-releve.is-vu .cote line { stroke-dasharray: 200; animation: trace 1.1s .9s var(--ease-out) both; }
+  .t-releve.is-vu .zone { animation: zone 2.4s 1.6s ease-in-out infinite; }
+  .t-releve.is-vu .mesure { animation: apparait .6s 1.4s var(--ease-spring) both; }
+  @keyframes trace { from { stroke-dashoffset: 700; } }
+  @keyframes zone { 50% { fill: #3d6bff2e; } }
+  @keyframes apparait { from { opacity: 0; transform: translateY(8px) scale(.8); } }
+
+  /* ---------- 4. Panel to measure ---------- */
+  .cotes { display: grid; place-items: center; background: linear-gradient(180deg, #1b0807, #2b0d0a); }
+  .panneau-fenetre { position: relative; width: 46%; height: 210px; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px #ffffff26, 0 20px 40px -20px #000; }
+  .panneau-fenetre :global(.panneau-defile) { width: 100%; height: auto; }
+  .guide { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed #7fb0ffcc; }
+  .guide--g { left: 7%; } .guide--d { right: 7%; } .guide--m { left: 50%; border-color: #ffffff55; }
+  .cote-lbl { position: absolute; color: #cfe0ff; font: 650 .8rem/1 var(--font-mono); }
+  .cote-lbl--h { top: 3%; left: 50%; transform: translateX(-50%); }
+  .cote-lbl--h::before, .cote-lbl--h::after { content: ''; position: absolute; top: 50%; width: 40px; border-top: 1.5px solid #7fb0ff; }
+  .cote-lbl--h::before { right: calc(100% + 6px); } .cote-lbl--h::after { left: calc(100% + 6px); }
+  .cote-lbl--v { right: 8%; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); }
+  .t-cotes.is-vu :global(.panneau-defile) { animation: defile 11s ease-in-out infinite alternate; }
+  @keyframes defile { from { transform: translateY(0); } to { transform: translateY(calc(-100% + 210px)); } }
+
+  /* ---------- 5. Printer ---------- */
+  .impression { background: linear-gradient(180deg, #eef3fb, #dfe8f6); }
+  .imprimante { position: absolute; z-index: 2; top: 18px; left: 12%; right: 12%; height: 46px; border-radius: 12px 12px 8px 8px; background: linear-gradient(180deg, #2a3550, #121a2c); box-shadow: 0 12px 24px -12px #0b1428cc, inset 0 1px #ffffff2e; }
+  .fente { position: absolute; left: 10%; right: 10%; bottom: 8px; height: 4px; border-radius: 4px; background: #05080f; }
+  .voyant { position: absolute; right: 14px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: #2ee879; box-shadow: 0 0 10px #2ee879; }
+  /* The paper only exists below the printer's slot. */
+  .feuille { position: absolute; z-index: 1; top: 56px; bottom: 0; left: 24%; right: 24%; overflow: hidden; }
+  .papier { box-shadow: 0 18px 30px -18px #0b1428aa; }
+  .papier :global(img) { width: 100%; height: auto; }
+  .tete { position: absolute; z-index: 3; top: 58px; left: 20%; right: 20%; height: 2px; background: #7fb0ff; box-shadow: 0 0 18px 3px #3d6bffaa; opacity: 0; }
+  .t-impression.is-vu .feuille { animation: imprime 6s linear infinite; }
+  .t-impression.is-vu .tete { animation: tete 6s linear infinite; }
+  .t-impression.is-vu .voyant { animation: clignote .5s steps(2) infinite; }
+  @keyframes imprime { 0% { clip-path: inset(0 0 100% 0); opacity: 1; } 70%, 90% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+  @keyframes tete { 0% { top: 58px; opacity: 1; } 70% { top: calc(100% - 4px); opacity: 1; } 72%, 100% { top: calc(100% - 4px); opacity: 0; } }
+  @keyframes clignote { 50% { opacity: .25; } }
+
+  /* ---------- 6. TV ---------- */
+  .tv-cadre { display: grid; justify-items: center; padding: clamp(24px, 4vw, 48px) clamp(18px, 3vw, 40px) clamp(18px, 3vw, 32px); }
+  .tv { width: 100%; padding: 10px; border-radius: 14px; background: linear-gradient(160deg, #2a3141, #0a0d14); box-shadow: 0 40px 70px -30px #000, inset 0 0 0 1px #ffffff1c; }
+  .tv-ecran { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: radial-gradient(circle at 30% 50%, #8c2417, #3d0b08 60%, #1a0605); }
+  .tv-pied { width: 26%; height: 14px; margin-top: -2px; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #1b2130, #0c1018); }
+  .diapo { position: absolute; inset: 0; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; padding: 0 6%; opacity: 0; }
+  .diapo :global(img) { width: 100%; height: auto; filter: drop-shadow(0 18px 22px #000a); }
+  .diapo strong { font: 800 clamp(1.3rem, 3vw, 2.6rem)/1 var(--font-display); letter-spacing: -.03em; text-transform: uppercase; background: linear-gradient(180deg, #fff3c4, #ffc45a 55%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .diapo:first-child { opacity: 1; }
+  .tv-ecran :global(.tv-logo) { position: absolute; top: 5%; right: 3%; width: 8%; height: auto; border-radius: 50%; opacity: .9; }
+  .tv-progres { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ffc45a; transform: scaleX(0); transform-origin: 0 50%; }
+  .t-tv.is-vu .diapo { animation: diapo 12s infinite; }
+  .t-tv.is-vu .diapo :global(img) { animation: zoom 12s infinite; }
+  .t-tv.is-vu .diapo strong { animation: nom 12s infinite; }
+  .t-tv.is-vu .diapo:nth-child(2), .t-tv.is-vu .diapo:nth-child(2) :global(img), .t-tv.is-vu .diapo:nth-child(2) strong { animation-delay: 3s; }
+  .t-tv.is-vu .diapo:nth-child(3), .t-tv.is-vu .diapo:nth-child(3) :global(img), .t-tv.is-vu .diapo:nth-child(3) strong { animation-delay: 6s; }
+  .t-tv.is-vu .diapo:nth-child(4), .t-tv.is-vu .diapo:nth-child(4) :global(img), .t-tv.is-vu .diapo:nth-child(4) strong { animation-delay: 9s; }
+  .t-tv.is-vu .tv-progres { animation: progres 3s linear infinite; }
+  @keyframes diapo { 0% { opacity: 0; } 3%, 24% { opacity: 1; } 28%, 100% { opacity: 0; } }
+  @keyframes zoom { 0% { transform: scale(.82) rotate(-4deg); } 28% { transform: scale(1.04) rotate(0); } 100% { transform: scale(1.04); } }
+  @keyframes nom { 0% { opacity: 0; transform: translateX(30px); } 5%, 24% { opacity: 1; transform: none; } 28%, 100% { opacity: 0; } }
+  @keyframes progres { to { transform: scaleX(1); } }
+  .t-tv .texte { padding: clamp(22px, 3vw, 40px); gap: 10px; }
+  .t-tv .texte h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .t-tv .texte p { font-size: .98rem; }
+
+  @media (max-width: 960px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t-creation, .t-hd, .t-tv { grid-column: span 2; }
+    .t-releve, .t-cotes { grid-column: span 1; }
+    .t-impression { grid-column: span 2; }
+    .t-tv { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .t-creation, .t-hd, .t-tv, .t-releve, .t-cotes, .t-impression { grid-column: auto; }
+  }
+</style>

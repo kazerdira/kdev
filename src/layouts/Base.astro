@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+import apercuParDefaut from '../assets/demo/apercu-site.webp';
+
+interface Props {
+  /** Page title, without the studio name (added automatically). Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Picture shown when the link is shared (WhatsApp, Telegram, social networks). */
+  apercu?: ImageMetadata;
+}
+
+const { title, description = SITE.description, apercu = apercuParDefaut } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.nom}` : `${SITE.nom} · Du code à la vitrine`;
+
+// Absolute URLs need the domain (astro.config.mjs → site). Until it is set, they are left out.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site
+  ? new URL((await getImage({ src: apercu, width: 1200, format: 'jpg' })).src, Astro.site).href
+  : undefined;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <!-- Rex, the studio's dog: generated from outils/logo/source/rex-original.png (see README). -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#1849dc" />
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.nom} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Entrance animations: hide what motion.ts will reveal, but give up after 3 s if the script never starts. -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var h = document.documentElement;
+        h.classList.add('motion');
+        setTimeout(function () { if (!h.classList.contains('motion-ok')) h.classList.remove('motion'); }, 3000);
+      }
+    </script>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

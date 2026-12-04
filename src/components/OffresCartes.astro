@@ -1,0 +1,69 @@
+---
+// The three offers, one card each. The whole card is clickable (the title link stretches over it).
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { OFFRES } from '../data/offres';
+---
+
+<ul class="offres" data-stagger="0.12">
+  {OFFRES.map((o, i) => (
+    <li class="carte" data-tilt="6" data-spot>
+      <div class="media">
+        <Image src={o.illustration} alt="" width={480} height={480} widths={[240, 480]} sizes="240px" loading={i === 0 ? 'eager' : 'lazy'} class:list={['flotte', ['', 'flotte--b', 'flotte--c'][i]]} />
+      </div>
+      <div class="body">
+        <h2 class="title-md"><a href={o.href}>{o.nom}</a></h2>
+        <p class="accroche">{o.accroche}</p>
+        <ul class="points">
+          {o.points.map((p) => <li><Icon name="check" size={16} /> {p}</li>)}
+        </ul>
+        <span class="cta" aria-hidden="true">{o.cta} <Icon name="arrow" size={17} /></span>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .offres {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+    padding: 0;
+    list-style: none;
+  }
+  .carte {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    transition: translate .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s;
+  }
+  .media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    padding: 6px 0 2px;
+    background: radial-gradient(circle at 50% 46%, #fff 0, #f5f8ff 42%, #e3ecff 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .media :global(img) { width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease-spring); }
+  .body { display: grid; gap: 12px; align-content: start; padding: 20px clamp(16px, 2vw, 22px) 22px; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  h2 a:focus-visible { outline: none; }
+  .carte:has(h2 a:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .accroche { color: var(--muted); }
+  .points { display: grid; gap: 6px; padding: 0; list-style: none; font-size: .9rem; }
+  .points li { display: flex; gap: 8px; align-items: flex-start; }
+  .points :global(svg) { margin-top: 3px; color: var(--blue); }
+  .cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--blue-hover); font-size: .9rem; font-weight: 650; }
+  @media (hover: hover) and (pointer: fine) {
+    .carte:hover { translate: 0 -6px; border-color: var(--line-strong); box-shadow: 0 34px 60px -30px #294a7fc2; }
+    .carte:hover .cta { text-decoration: underline; text-underline-offset: 4px; }
+    .carte:hover .media :global(img) { transform: scale(1.08) rotate(-1.5deg); }
+  }
+  @media (max-width: 860px) { .offres { grid-template-columns: minmax(0, 1fr); } }
+</style>

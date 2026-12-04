@@ -1,0 +1,223 @@
+---
+// Before / after slider with zoom. The original files are served untouched (no re-compression):
+// the point of the comparison is the sharpness you see when you zoom in.
+import { IMPRESSION } from '../../data/projets';
+
+interface Props { legende?: boolean }
+const { legende = true } = Astro.props;
+const { avant, apres, avantAlt, apresAlt } = IMPRESSION;
+---
+
+<figure class="comparateur">
+  <div class="compare" data-comparateur>
+    <div class="layer"><img class="img" src={avant.src} width={avant.width} height={avant.height} alt={avantAlt} loading="lazy" decoding="async" draggable="false" /></div>
+    <div class="layer layer--after"><img class="img" src={apres.src} width={apres.width} height={apres.height} alt={apresAlt} loading="lazy" decoding="async" draggable="false" /></div>
+    <span class="tag-img tag-img--before">Image d’origine</span>
+    <span class="tag-img tag-img--after">Fichier préparé</span>
+    <input class="range" type="range" min="0" max="100" step="1" value="50" aria-label="Position de la ligne entre l’image d’origine et le fichier préparé" />
+    <span class="handle" aria-hidden="true">
+      <span class="knob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m9 6-6 6 6 6m6-12 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+    </span>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" data-zoom="out" aria-label="Dézoomer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg></button>
+      <output class="level" aria-live="polite">×1</output>
+      <button type="button" data-zoom="in" aria-label="Zoomer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg></button>
+    </div>
+  </div>
+  {legende && <figcaption>{IMPRESSION.legende} Zoomez avec + puis faites glisser la ligne pour comparer de près.</figcaption>}
+</figure>
+
+<style>
+  .comparateur { margin: 0; min-width: 0; }
+  .compare {
+    --pos: 50%;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid #c6d6f2;
+    border-radius: 16px;
+    background: #140806;
+    box-shadow: 0 18px 40px -24px #11203a66;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .compare.is-zoomed { cursor: grab; touch-action: none; }
+  .compare.is-panning { cursor: grabbing; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .layer--after { clip-path: inset(0 0 0 var(--pos)); }
+  .img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 0 0;
+    transition: transform .28s ease;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .is-dragging .img { transition: none; }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    background: #fff;
+    transform: translateX(-1px);
+    box-shadow: 0 0 0 1px #0000002e;
+    pointer-events: none;
+  }
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--blue);
+    background: #fff;
+    box-shadow: 0 4px 14px #0000004d;
+    transform: translate(-50%, -50%);
+  }
+  .range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .range:focus-visible ~ .handle .knob { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .tag-img {
+    position: absolute;
+    top: 12px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font: 650 .75rem/1.25 var(--font-body);
+    pointer-events: none;
+  }
+  .tag-img--before { left: 12px; color: var(--ink); background: #ffffffe8; }
+  .tag-img--after { right: 12px; color: #fff; background: var(--blue); }
+  .zoom {
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid #ffffffb8;
+    border-radius: 999px;
+    background: #fcfdfff0;
+    box-shadow: 0 5px 14px -5px #1c100d69;
+    cursor: default;
+  }
+  .zoom button {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #152b51;
+  }
+  .zoom button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    border: 1px solid #b7c9e9;
+    border-radius: inherit;
+    background: linear-gradient(#fff, #f1f6ff 54%, #dce8fa);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 #aebfdd, 0 4px 6px -2px #223c695c;
+  }
+  .zoom button:disabled { color: #7a879b; cursor: default; }
+  .zoom button:disabled::before { border-color: #dce5f2; background: #f5f8fc; box-shadow: inset 0 1px 0 #fff; }
+  .zoom button:not(:disabled):active::before { background: linear-gradient(#dce8fa, #f2f6fc); box-shadow: inset 0 1px 3px #27437038; }
+  @media (pointer: coarse) { .zoom button { width: 44px; height: 44px; } }
+  .level { min-width: 30px; color: var(--muted); font: 650 .8125rem/1 var(--font-body); text-align: center; }
+  figcaption { margin-top: 11px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+</style>
+
+<script>
+  // Dragging moves the line (anywhere when not zoomed). Zoomed in, dragging away from the line
+  // moves the picture. Both pictures move together, so the line always compares the same spot.
+  const LEVELS = [1, 1.5, 2, 3, 4, 6, 8];
+
+  document.querySelectorAll<HTMLElement>('[data-comparateur]').forEach((box) => {
+    const imgs = box.querySelectorAll<HTMLImageElement>('.img');
+    const range = box.querySelector<HTMLInputElement>('.range')!;
+    const level = box.querySelector<HTMLOutputElement>('.level')!;
+    const zoomOut = box.querySelector<HTMLButtonElement>('[data-zoom="out"]')!;
+    const zoomIn = box.querySelector<HTMLButtonElement>('[data-zoom="in"]')!;
+    let li = 0, z = 1, cx = 0.5, cy = 0.5;
+
+    const clampCentre = () => {
+      const h = 0.5 / z;
+      cx = Math.min(1 - h, Math.max(h, cx));
+      cy = Math.min(1 - h, Math.max(h, cy));
+    };
+    const apply = () => {
+      const t = `translate(${(0.5 - cx * z) * 100}%, ${(0.5 - cy * z) * 100}%) scale(${z})`;
+      imgs.forEach((im) => (im.style.transform = t));
+      level.textContent = '×' + String(z).replace('.', ',');
+      zoomOut.disabled = li === 0;
+      zoomIn.disabled = li === LEVELS.length - 1;
+      box.classList.toggle('is-zoomed', z > 1);
+    };
+    const setZoom = (i: number) => {
+      li = Math.max(0, Math.min(LEVELS.length - 1, i));
+      z = LEVELS[li];
+      clampCentre();
+      apply();
+    };
+    const setPos = (v: number | string) => {
+      range.value = String(v);
+      box.style.setProperty('--pos', v + '%');
+    };
+
+    zoomIn.addEventListener('click', () => setZoom(li + 1));
+    zoomOut.addEventListener('click', () => setZoom(li - 1));
+    range.addEventListener('input', () => setPos(range.value));
+
+    let mode: 'line' | 'pan' | null = null, sx = 0, sy = 0, scx = 0, scy = 0;
+    const follow = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      if (mode === 'line') setPos(Math.round(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100))));
+      else if (mode === 'pan') {
+        cx = scx - (e.clientX - sx) / (r.width * z);
+        cy = scy - (e.clientY - sy) / (r.height * z);
+        clampCentre();
+        apply();
+      }
+    };
+    box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target as Element).closest('.zoom')) return;
+      const r = box.getBoundingClientRect();
+      const lineX = r.left + (r.width * Number(range.value)) / 100;
+      mode = z === 1 || Math.abs(e.clientX - lineX) < 30 ? 'line' : 'pan';
+      sx = e.clientX; sy = e.clientY; scx = cx; scy = cy;
+      box.setPointerCapture(e.pointerId);
+      box.classList.add('is-dragging');
+      box.classList.toggle('is-panning', mode === 'pan');
+      if (mode === 'line') follow(e);
+    });
+    box.addEventListener('pointermove', (e) => { if (mode) follow(e); });
+    const end = () => { mode = null; box.classList.remove('is-dragging', 'is-panning'); };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    // Double click zooms in on that spot; at the last level it zooms back out.
+    box.addEventListener('dblclick', (e) => {
+      if ((e.target as Element).closest('.zoom')) return;
+      const r = box.getBoundingClientRect();
+      if (li < LEVELS.length - 1) {
+        cx += ((e.clientX - r.left) / r.width - 0.5) / z;
+        cy += ((e.clientY - r.top) / r.height - 0.5) / z;
+        setZoom(li + 1);
+      } else setZoom(0);
+    });
+    setPos(50);
+    apply();
+  });
+</script>

@@ -1,0 +1,53 @@
+---
+// Top of an offer page: label, title, intro, buttons on the left; a visual on the right (slot "visuel").
+import Icon from './Icon.astro';
+
+interface Lien { href: string; label: string }
+interface Props {
+  eyebrow: string;
+  titre: string;
+  lead: string;
+  principal: Lien;
+  secondaire?: Lien;
+}
+
+const { eyebrow, titre, lead, principal, secondaire } = Astro.props;
+---
+
+<section class="hero aurora">
+  <div class="shell layout">
+    <div class="copy">
+      <p class="eyebrow" data-reveal>{eyebrow}</p>
+      <h1 class="title-xl">{titre}</h1>
+      <p class="lead" data-reveal data-delay="0.25">{lead}</p>
+      <div class="actions" data-reveal data-delay="0.4">
+        <a class="button button--primary" href={principal.href}>{principal.label} <Icon name="arrow" size={18} /></a>
+        {secondaire && <a class="button button--secondary" href={secondaire.href}>{secondaire.label} <Icon name="arrow" size={18} /></a>}
+      </div>
+    </div>
+    <div class="visual" data-reveal="scale" data-delay="0.2">
+      <div data-parallax="0.12"><slot name="visuel" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background: radial-gradient(ellipse at 78% 40%, #ebf2ffcc, #f7faff99 45%, #fff 78%);
+    border-bottom: 1px solid var(--line);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 72px);
+    padding-block: clamp(44px, 6vw, 92px) clamp(44px, 5.5vw, 84px);
+  }
+  .copy { display: grid; gap: 18px; justify-items: start; }
+  .copy h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  .actions { margin-top: 6px; }
+  .visual { min-width: 0; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

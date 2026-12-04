@@ -1,0 +1,59 @@
+---
+interface Props {
+  items: { q: string; r: string }[];
+  titre?: string;
+}
+const { items, titre = 'Questions fréquentes' } = Astro.props;
+---
+
+<section class="section faq">
+  <div class="shell layout">
+    <h2 class="title-lg">{titre}</h2>
+    <div class="list" data-stagger="0.07">
+      {items.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
+          <p>{item.r}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(22px, 6vw, 80px); }
+  h2 { font-size: clamp(2rem, 3.5vw, 3rem); }
+  details { border-top: 1px solid var(--line); }
+  /* The answer slides open (browsers that can animate to "auto"). */
+  details::details-content { block-size: 0; overflow: clip; transition: block-size .5s var(--ease-out), content-visibility .5s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+  summary { transition: color .25s, padding-left .35s var(--ease-out); }
+  details[open] summary { color: var(--blue-hover); }
+  @media (hover: hover) and (pointer: fine) { summary:hover { color: var(--blue-hover); padding-left: 8px; } }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+    padding: 12px 34px 12px 0;
+    list-style: none;
+    font-weight: 620;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, summary::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    width: 13px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--blue-hover);
+    transition: transform .2s var(--ease-out), opacity .2s;
+  }
+  summary::after { transform: rotate(90deg); }
+  details[open] summary::after { transform: rotate(0); opacity: 0; }
+  details p { max-width: 62ch; margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

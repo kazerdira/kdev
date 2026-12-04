@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import OffresCartes from '../components/OffresCartes.astro';
+import ParcoursFeroudj from '../components/ParcoursFeroudj.astro';
+import ProjetCarte from '../components/ProjetCarte.astro';
+import Methode from '../components/Methode.astro';
+import Contact from '../components/Contact.astro';
+import Bande from '../components/Bande.astro';
+import { PROJETS } from '../data/projets';
+
+const autres = PROJETS.filter((p) => p.slug !== 'chez-feroudj');
+const SAVOIR_FAIRE = ['Logiciels web', 'Applications Android', 'Bots Telegram', 'Bornes de commande', 'Caisses', 'Écrans TV', 'Vitrines', 'Panneaux'];
+---
+
+<Base>
+  <section class="hero aurora">
+    <div class="shell">
+      <div class="intro">
+        <p class="eyebrow" data-reveal>Studio numérique</p>
+        <h1 class="title-xl">Du code <span class="accent">à la vitrine.</span></h1>
+        <p class="lead" data-reveal data-delay="0.3">
+          Nous développons vos logiciels et applications, nous équipons votre commerce et nous créons vos visuels de
+          vitrine, de l’idée jusqu’à l’installation.
+        </p>
+      </div>
+      <OffresCartes />
+    </div>
+  </section>
+
+  <div class="savoir-faire" aria-label="Ce que nous faisons">
+    <Bande mots={SAVOIR_FAIRE} vitesse={46} />
+  </div>
+
+  <ParcoursFeroudj />
+
+  <section class="section">
+    <div class="shell">
+      <div class="section-head section-head--split">
+        <h2 class="title-lg">D’autres projets en service.</h2>
+        <p class="lead" data-reveal>Une plateforme web, une application Android, un jeu 3D et des bots Telegram.</p>
+      </div>
+      <div class="grille" data-stagger="0.1">
+        {autres.map((p) => <ProjetCarte projet={p} />)}
+      </div>
+      <a class="text-link plus" href="/realisations/">Toutes les réalisations <Icon name="arrow" size={17} /></a>
+    </div>
+  </section>
+
+  <Methode />
+  <Contact />
+</Base>
+
+<style>
+  .hero {
+    background: radial-gradient(ellipse at 70% 0%, #e6efff, #f7faff 42%, #fff 75%);
+    padding-block: clamp(48px, 7vw, 104px) clamp(48px, 6vw, 88px);
+  }
+  .intro { display: grid; gap: 18px; max-width: 780px; margin-bottom: clamp(32px, 5vw, 56px); }
+  .intro h1 { font-size: clamp(2.9rem, 7.4vw, 5.6rem); }
+  .intro h1 .accent { white-space: nowrap; }
+  .intro .lead { font-size: clamp(1.05rem, 1.5vw, 1.25rem); max-width: 56ch; }
+  .savoir-faire { padding-block: clamp(20px, 3vw, 36px); border-top: 1px solid var(--line); }
+  .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+  .plus { margin-top: 18px; }
+  @media (max-width: 1060px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .grille { grid-template-columns: minmax(0, 1fr); } }
+</style>

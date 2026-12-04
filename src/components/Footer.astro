@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import { NAV, SITE } from '../data/site';
+import rex from '../assets/marque/rex.png';
+const annee = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell inner">
+    <div class="identity">
+      <Image class="rex" src={rex} alt="" height={64} densities={[1, 2]} />
+      <p><b>{SITE.nom}<span>.</span></b> Du code à la vitrine</p>
+    </div>
+    <nav aria-label="Pied de page">
+      {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/contact/">Contact</a>
+      <a href="/mentions-legales/">Mentions légales</a>
+    </nav>
+  </div>
+  <!-- The giant wordmark rises from the bottom edge. -->
+  <a class="marque" href="/" aria-label="Rexlys, accueil" data-reveal><span>Rexlys</span><span class="point">.</span></a>
+  <div class="shell">
+    <p class="legal">© {annee} {SITE.nom}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { overflow: hidden; color: #fff; background: #060d1c; border-top: 1px solid var(--night-line); }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 30px;
+    padding-block: 34px 10px;
+  }
+  .identity { display: flex; align-items: center; gap: 14px; }
+  .identity p { color: var(--night-muted); font-size: .9rem; }
+  .identity b { display: block; color: #fff; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: -.06em; }
+  .identity b span { color: var(--sky); }
+  /* Rex's dark fur would sink into the night background: a soft blue light sits behind him. */
+  .rex { flex: none; width: auto; height: 64px; filter: drop-shadow(0 0 14px #4d7dff59) drop-shadow(0 0 2px #9fc0ff40); }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  nav a { position: relative; display: inline-flex; align-items: center; min-height: 40px; color: #dbe5f7; font-size: .88rem; font-weight: 560; text-decoration: none; }
+  nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px; background: var(--sky); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease-out); }
+  .marque {
+    display: block;
+    margin: clamp(6px, 2vw, 20px) 0 -0.14em;
+    font: 800 clamp(4.6rem, 21vw, 19rem)/.9 var(--font-display);
+    letter-spacing: -.05em; /* tighter, and the l and y of "Rexlys" run into each other */
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(180deg, #2a4a9c 0%, #14244a 55%, #060d1c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: filter .6s ease;
+  }
+  /* Room for the whole dot: with the tight letter spacing, its box is narrower than the glyph. */
+  .marque .point { padding-right: .1em; margin-right: -.1em; background: linear-gradient(180deg, var(--sky), var(--blue)); -webkit-background-clip: text; background-clip: text; }
+  .legal { position: relative; padding-block: 16px 22px; border-top: 1px solid var(--night-line); color: var(--night-muted); font-size: .76rem; }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover { color: #fff; }
+    nav a:hover::after { transform: scaleX(1); }
+    .marque:hover { filter: drop-shadow(0 0 40px #3d6bff66) brightness(1.25); }
+  }
+  @media (max-width: 760px) { .inner { grid-template-columns: minmax(0, 1fr); } }
+</style>

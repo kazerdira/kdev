@@ -1,0 +1,267 @@
+---
+// The restaurant system as a live map: each element is a node, the links carry moving "orders".
+// Tap a node (or let the tour run) to see what it does. Links are drawn by the script from the nodes'
+// real positions, so the map stays right at any width; on phones the nodes become a simple list.
+import { Image } from 'astro:assets';
+import web from '../../assets/illustrations/type-web.png';
+import tel from '../../assets/illustrations/type-android.png';
+import borne from '../../assets/illustrations/materiel-borne.png';
+import caisse from '../../assets/illustrations/materiel-caisse.png';
+import terminal from '../../assets/illustrations/materiel-terminal.png';
+import serveur from '../../assets/illustrations/materiel-reseau.png';
+import cuisine from '../../assets/illustrations/materiel-tablette.png';
+import salle from '../../assets/illustrations/materiel-tv.png';
+import admin from '../../assets/illustrations/offre-applications.png';
+import telegram from '../../assets/illustrations/type-telegram.png';
+
+const NOEUDS = [
+  { id: 'web', nom: 'Site web', img: web, texte: 'Horaires, accès, carte ou catalogue, et un bouton pour appeler ou commander.' },
+  { id: 'tel', nom: 'Commande sur téléphone', img: tel, texte: 'Le client compose sa commande sur son téléphone et présente un QR code à la caisse. Aucune application à installer.' },
+  { id: 'borne', nom: 'Borne de commande', img: borne, texte: 'Le client commande sur l’écran tactile, puis paie par carte sur le terminal de la borne ou passe à la caisse.' },
+  { id: 'caisse', nom: 'Caisse', img: caisse, texte: 'Elle scanne les tickets, envoie le montant au terminal Smile&Pay, imprime les tickets, ouvre le tiroir et envoie la commande en cuisine une fois payée.' },
+  { id: 'serveur', nom: 'Serveur du restaurant', img: serveur, texte: 'Un ordinateur sur place relie tout. Si internet tombe, commandes, caisse, cuisine et écrans continuent de fonctionner.', coeur: true },
+  { id: 'terminal', nom: 'Terminal Smile&Pay', img: terminal, texte: 'Relié à la caisse et à la borne : le montant s’affiche tout seul, sans ressaisie, et le ticket carte s’imprime à la caisse.' },
+  { id: 'cuisine', nom: 'Écrans de préparation', img: cuisine, texte: 'Chaque poste en cuisine voit uniquement ce qu’il doit préparer, dès que la commande est payée.' },
+  { id: 'salle', nom: 'Écrans en salle et TV', img: salle, texte: 'Les numéros en préparation et prêts sur l’écran clients, vos menus et vos vidéos sur les TV, gérés depuis le téléphone.' },
+  { id: 'admin', nom: 'Administration', img: admin, texte: 'La carte, les prix, le stock et l’historique des commandes.' },
+  { id: 'telegram', nom: 'Suivi sur Telegram', img: telegram, texte: 'Ventes du jour, de la veille et de la semaine, commandes en cours, état des écrans et sauvegarde.', lien: { href: '/realisations/bots-telegram/', label: 'Essayer le bot' } },
+];
+
+// [from, to]. Caisse → terminal runs straight down behind the server card.
+const LIENS: [string, string][] = [
+  ['web', 'serveur'], ['tel', 'serveur'], ['borne', 'serveur'], ['borne', 'terminal'],
+  ['caisse', 'serveur'], ['caisse', 'terminal'],
+  ['serveur', 'cuisine'], ['serveur', 'salle'], ['serveur', 'admin'], ['serveur', 'telegram'],
+];
+const premier = NOEUDS.find((n) => n.coeur)!;
+---
+
+<div class="systeme" data-systeme data-liens={JSON.stringify(LIENS)} data-vu data-stagger="0.06">
+  <svg class="fils" aria-hidden="true"><defs>
+    <linearGradient id="fil-grad" x1="0" x2="1"><stop offset="0" stop-color="#7fb0ff" /><stop offset="1" stop-color="#7a68ff" /></linearGradient>
+  </defs></svg>
+
+  {NOEUDS.map((n) => (
+    <button
+      type="button"
+      class:list={['noeud', { 'noeud--coeur': n.coeur, actif: n.coeur }]}
+      style={`grid-area: ${n.id}`}
+      data-noeud={n.id}
+      data-nom={n.nom}
+      data-texte={n.texte}
+      data-lien={n.lien ? JSON.stringify(n.lien) : undefined}
+      aria-pressed={n.coeur ? 'true' : 'false'}
+    >
+      <Image src={n.img} alt="" width={n.coeur ? 96 : 60} densities={[1, 2]} />
+      <span>{n.nom}</span>
+    </button>
+  ))}
+
+  <div class="info" aria-live="polite">
+    <p class="info-nom" data-info-nom>{premier.nom}</p>
+    <p class="info-texte" data-info-texte>{premier.texte}</p>
+    <a class="text-link info-lien" data-info-lien href="#" hidden></a>
+  </div>
+</div>
+
+<style>
+  .systeme {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'web    .        cuisine'
+      'tel    caisse   salle'
+      'borne  serveur  admin'
+      'info   terminal telegram';
+    gap: clamp(16px, 2.4vw, 30px) clamp(40px, 9vw, 130px);
+    align-items: center;
+  }
+  .fils { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .fils :global(.fil) { fill: none; stroke: #ffffff1f; stroke-width: 1.5; transition: stroke .4s, stroke-width .4s; }
+  .fils :global(.flux) { fill: none; stroke: url(#fil-grad); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 14; opacity: .55; transition: opacity .4s, stroke-width .4s; }
+  .systeme.is-vu .fils :global(.flux) { animation: coule 1.4s linear infinite; }
+  .fils :global(.actif.fil) { stroke: #7fb0ff55; stroke-width: 2.5; }
+  .fils :global(.actif.flux) { opacity: 1; stroke-width: 3; }
+  .fils :global(.paquet) { fill: #fff; filter: drop-shadow(0 0 6px #7fb0ff) drop-shadow(0 0 12px #3d6bff); opacity: 0; transition: opacity .4s; }
+  .fils :global(.paquet.actif) { opacity: 1; }
+  @keyframes coule { to { stroke-dashoffset: -32; } }
+
+  .noeud {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 76px;
+    padding: 8px 14px 8px 8px;
+    border: 1px solid #ffffff1f;
+    border-radius: 18px;
+    color: #dbe5f7;
+    background: linear-gradient(160deg, #ffffff12, #ffffff05);
+    backdrop-filter: blur(10px);
+    font-size: .9rem;
+    font-weight: 620;
+    line-height: 1.25;
+    text-align: left;
+    transition: border-color .35s, background .35s, box-shadow .35s, scale .5s var(--ease-spring), color .35s;
+  }
+  .noeud :global(img) { width: 60px; height: auto; transition: transform .6s var(--ease-spring); }
+  .noeud.actif { color: #fff; border-color: #7fb0ff99; background: linear-gradient(160deg, #3d6bff40, #ffffff0a); box-shadow: 0 0 0 4px #3d6bff1f, 0 20px 50px -20px #3d6bffaa; scale: 1.04; }
+  .noeud.actif :global(img) { transform: scale(1.12) rotate(-4deg); }
+  .noeud.lie { border-color: #7fb0ff55; color: #fff; }
+  .noeud--coeur { grid-template-columns: 1fr; justify-items: center; gap: 4px; padding: 14px 16px 16px; text-align: center; font-size: 1rem; }
+  .noeud--coeur :global(img) { width: 96px; }
+  .noeud--coeur::after { content: ''; position: absolute; z-index: -1; inset: -14px; border-radius: 28px; border: 1px solid #7fb0ff40; animation: pouls 2.6s ease-out infinite; }
+  @keyframes pouls { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.12); opacity: 0; } }
+  @media (hover: hover) and (pointer: fine) {
+    .noeud:not(.actif):hover { border-color: #ffffff4d; background: #ffffff17; }
+  }
+
+  .info { grid-area: info; display: grid; gap: 6px; align-content: start; min-height: 205px; padding: 18px 20px; border-left: 2px solid var(--blue-bright); }
+  .info-nom { color: #fff; font: 700 1.15rem/1.2 var(--font-display); letter-spacing: -.02em; }
+  .info-texte { color: var(--night-muted); font-size: .92rem; }
+  .info.change { animation: change .5s var(--ease-out); }
+  @keyframes change { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-width: 860px) {
+    .systeme {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'info info'
+        'serveur serveur'
+        'web tel'
+        'borne caisse'
+        'terminal cuisine'
+        'salle admin'
+        'telegram telegram';
+      gap: 10px;
+    }
+    .fils { display: none; }
+    .info { min-height: 176px; margin-bottom: 8px; border-left: 0; border-top: 2px solid var(--blue-bright); padding: 14px 4px 4px; }
+    .noeud { grid-template-columns: 44px minmax(0, 1fr); min-height: 64px; font-size: .84rem; }
+    .noeud :global(img) { width: 44px; }
+    .noeud--coeur { grid-template-columns: 64px minmax(0, 1fr); justify-items: start; text-align: left; }
+    .noeud--coeur :global(img) { width: 64px; }
+  }
+</style>
+
+<script>
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  document.querySelectorAll<HTMLElement>('[data-systeme]').forEach((carte) => {
+    const svg = carte.querySelector<SVGSVGElement>('.fils')!;
+    const liens: [string, string][] = JSON.parse(carte.dataset.liens!);
+    const noeuds = new Map([...carte.querySelectorAll<HTMLButtonElement>('[data-noeud]')].map((n) => [n.dataset.noeud!, n]));
+    const info = carte.querySelector<HTMLElement>('.info')!;
+    const nom = carte.querySelector<HTMLElement>('[data-info-nom]')!;
+    const texte = carte.querySelector<HTMLElement>('[data-info-texte]')!;
+    const lien = carte.querySelector<HTMLAnchorElement>('[data-info-lien]')!;
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let traces: { de: string; a: string; els: SVGElement[] }[] = [];
+    let actif = 'serveur';
+
+    // Draw every link from the nodes' current positions: a curve out of one side, into the other.
+    function dessiner() {
+      svg.querySelectorAll(':scope > :not(defs)').forEach((e) => e.remove());
+      traces = [];
+      if (getComputedStyle(svg).display === 'none') return;
+      // Layout positions (offsets), not screen positions: entrance animations and the active node's
+      // zoom must not bend the links.
+      const boite = (id: string) => {
+        const n = noeuds.get(id)!;
+        const g = n.offsetLeft, h = n.offsetTop, w = n.offsetWidth, ht = n.offsetHeight;
+        return { g, d: g + w, h, b: h + ht, cx: g + w / 2, cy: h + ht / 2 };
+      };
+      liens.forEach(([de, a], i) => {
+        const s = boite(de);
+        const t = boite(a);
+        let d: string;
+        if (Math.abs(s.cx - t.cx) < 40) {
+          const [haut, bas] = s.cy < t.cy ? [s, t] : [t, s];
+          d = `M ${haut.cx} ${haut.b} C ${haut.cx} ${haut.b + 30}, ${bas.cx} ${bas.h - 30}, ${bas.cx} ${bas.h}`;
+        } else {
+          const [x1, x2] = s.cx < t.cx ? [s.d, t.g] : [s.g, t.d];
+          const m = (x1 + x2) / 2;
+          d = `M ${x1} ${s.cy} C ${m} ${s.cy}, ${m} ${t.cy}, ${x2} ${t.cy}`;
+        }
+        const fil = document.createElementNS(SVG, 'path');
+        fil.setAttribute('d', d);
+        fil.setAttribute('class', 'fil');
+        const flux = document.createElementNS(SVG, 'path');
+        flux.setAttribute('d', d);
+        flux.setAttribute('class', 'flux');
+        svg.append(fil, flux);
+        const els: SVGElement[] = [fil, flux];
+        if (!reduit) {
+          // A glowing "order" travelling along the link.
+          const paquet = document.createElementNS(SVG, 'circle');
+          paquet.setAttribute('r', '3.5');
+          paquet.setAttribute('class', 'paquet');
+          const mouvement = document.createElementNS(SVG, 'animateMotion');
+          mouvement.setAttribute('dur', `${2.2 + (i % 3) * 0.4}s`);
+          mouvement.setAttribute('repeatCount', 'indefinite');
+          mouvement.setAttribute('path', d);
+          paquet.append(mouvement);
+          svg.append(paquet);
+          els.push(paquet);
+        }
+        traces.push({ de, a, els });
+      });
+      marquer();
+    }
+
+    function marquer() {
+      const lies = new Set<string>();
+      traces.forEach((t) => {
+        const on = t.de === actif || t.a === actif;
+        if (on) { lies.add(t.de); lies.add(t.a); }
+        t.els.forEach((e) => e.classList.toggle('actif', on));
+      });
+      noeuds.forEach((n, id) => {
+        n.classList.toggle('actif', id === actif);
+        n.classList.toggle('lie', id !== actif && lies.has(id));
+        n.setAttribute('aria-pressed', String(id === actif));
+      });
+    }
+
+    function choisir(id: string) {
+      if (id === actif) return;
+      actif = id;
+      const n = noeuds.get(id)!;
+      nom.textContent = n.dataset.nom!;
+      texte.textContent = n.dataset.texte!;
+      const l = n.dataset.lien ? JSON.parse(n.dataset.lien) : null;
+      lien.hidden = !l;
+      if (l) { lien.href = l.href; lien.textContent = `${l.label} →`; }
+      info.classList.remove('change');
+      void info.offsetWidth;
+      info.classList.add('change');
+      marquer();
+    }
+
+    // A guided tour until the visitor takes over.
+    const TOUR = ['serveur', 'borne', 'tel', 'caisse', 'terminal', 'cuisine', 'salle', 'web', 'admin', 'telegram'];
+    let etape = 0;
+    let visite: number | undefined;
+    let main = false;
+    const demarrerTour = () => {
+      if (main || reduit || visite) return;
+      visite = window.setInterval(() => { etape = (etape + 1) % TOUR.length; choisir(TOUR[etape]); }, 3200);
+    };
+    const arreterTour = () => { clearInterval(visite); visite = undefined; };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? demarrerTour() : arreterTour()), { threshold: 0.3 }).observe(carte);
+
+    carte.addEventListener('click', (e) => {
+      const n = (e.target as Element).closest<HTMLButtonElement>('[data-noeud]');
+      if (!n) return;
+      main = true;
+      arreterTour();
+      choisir(n.dataset.noeud!);
+    });
+
+    dessiner();
+    new ResizeObserver(() => dessiner()).observe(carte);
+  });
+</script>

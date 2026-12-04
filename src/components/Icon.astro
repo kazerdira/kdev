@@ -1,0 +1,32 @@
+---
+// An icon from the site's set (src/lib/icones.ts), inlined as SVG. It takes the text colour.
+// weight: 'regular' for most icons, 'bold' for arrows and checks (default), 'duotone' for
+// the icons that illustrate a feature, 'fill' for solid ones.
+import { contenuIcone, type Graisse, type NomIcone } from '../lib/icones';
+
+interface Props {
+  name: NomIcone;
+  size?: number;
+  weight?: Graisse;
+  class?: string;
+}
+
+const GRAS: NomIcone[] = ['check', 'arrow', 'back', 'down', 'out', 'external'];
+const { name, size = 20, weight, class: className } = Astro.props;
+const body = contenuIcone(name, weight ?? (GRAS.includes(name) ? 'bold' : 'regular'));
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 256 256"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+  set:html={body}
+/>
+
+<style>
+  .icon { flex-shrink: 0; }
+</style>

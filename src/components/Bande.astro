@@ -1,0 +1,46 @@
+---
+// An endless band of large words (supports, skills…). Words alternate between filled and outlined.
+// motion.ts moves it and speeds it up while the page scrolls; without the script, CSS moves it.
+interface Props {
+  mots: string[];
+  /** Seconds for one loop. */
+  vitesse?: number;
+  sens?: 'normal' | 'inverse';
+  nuit?: boolean;
+}
+const { mots, vitesse = 38, sens = 'normal', nuit = false } = Astro.props;
+---
+
+<div class:list={['bande', 'marquee', { 'bande--nuit': nuit }]} data-marquee={vitesse} data-sens={sens}>
+  <div class="marquee-track">
+    {[0, 1].map((copie) => (
+      <ul class="groupe" aria-hidden={copie === 1 ? 'true' : undefined}>
+        {mots.map((m, i) => (
+          <li><span class:list={['mot', { 'mot--contour': i % 2 === 1 }]}>{m}</span><span class="sep" aria-hidden="true">✦</span></li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .bande { padding-block: 6px; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .groupe { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .groupe li { display: flex; align-items: center; }
+  .mot {
+    padding: 0 .32em;
+    color: var(--ink);
+    font: 800 clamp(2.3rem, 6.4vw, 5.4rem)/1.12 var(--font-display);
+    letter-spacing: -.045em;
+    white-space: nowrap;
+    transition: color .35s ease, -webkit-text-stroke-color .35s ease;
+  }
+  .mot--contour { color: transparent; -webkit-text-stroke: 1.6px var(--blue); }
+  .sep { color: var(--blue-bright); font-size: clamp(1.1rem, 2.4vw, 2rem); }
+  .bande--nuit .mot { color: #fff; }
+  .bande--nuit .mot--contour { color: transparent; -webkit-text-stroke-color: var(--sky); }
+  @media (hover: hover) and (pointer: fine) {
+    .mot--contour:hover { color: var(--blue); }
+    .bande--nuit .mot--contour:hover { color: var(--sky); }
+  }
+</style>

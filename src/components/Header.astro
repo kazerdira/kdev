@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { NAV } from '../data/site';
+import rex from '../assets/marque/rex.png';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href) || path === href.replace(/\/$/, '');
+---
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/" aria-label="Rexlys, accueil">
+      <Image class="rex" src={rex} alt="" height={46} densities={[1, 2]} loading="eager" fetchpriority="high" />
+      <span class="mot">Rexlys<span>.</span></span>
+    </a>
+    <nav aria-label="Navigation principale">
+      {NAV.map((item) => (
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <a class="button button--primary contact" href="/contact/" aria-current={isCurrent('/contact/') ? 'page' : undefined}>
+      Contact <Icon name="out" size={16} />
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 9px;
+    z-index: 20;
+    width: min(calc(100% - 20px), var(--content));
+    margin: 9px auto 0;
+    border: 1px solid #cbdcf4a6;
+    border-radius: 17px;
+    background: #fafdffef;
+    box-shadow: 0 10px 26px -17px #2349829c, inset 0 1px #fff;
+    view-transition-name: site-header; /* stays put while the page changes */
+    transition: box-shadow .4s ease, border-color .4s ease, background .4s ease;
+  }
+  .site-header:global(.is-scrolled) { border-color: #b9cdee; box-shadow: 0 18px 40px -22px #1d3f80b3, inset 0 1px #fff; }
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header { background: #f8fbffd0; backdrop-filter: blur(19px) saturate(155%); }
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: clamp(14px, 3vw, 40px);
+    min-height: 54px;
+    padding: 4px clamp(9px, 1.4vw, 16px);
+  }
+  .brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font: 800 1.88rem/.95 var(--font-display);
+    letter-spacing: -.075em;
+    text-decoration: none;
+  }
+  .brand { gap: 7px; }
+  .brand .mot span { color: var(--blue); }
+  .rex { width: auto; height: 46px; margin-block: -4px; transform-origin: 50% 85%; transition: transform .6s var(--ease-spring); }
+  nav { display: flex; align-items: center; gap: clamp(10px, 2.6vw, 34px); }
+  nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 560;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  /* An underline that grows from the centre: full on the current page, on hover elsewhere. */
+  nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-bright), var(--sky));
+    transform: scaleX(0);
+    transition: transform .45s var(--ease-out);
+  }
+  nav a[aria-current] { color: var(--blue-hover); }
+  nav a[aria-current]::after { transform: scaleX(1); }
+  .contact { min-height: 42px; }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover { color: var(--blue-hover); }
+    nav a:hover::after { transform: scaleX(1); }
+    .brand:hover .mot span { display: inline-block; animation: point 0.7s var(--ease-spring); }
+    /* Rex tilts his head, like a dog listening. */
+    .brand:hover .rex { transform: rotate(-9deg) scale(1.06); }
+    @keyframes point { 40% { transform: translateY(-7px) scale(1.25); } }
+  }
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'brand contact' 'nav nav';
+      row-gap: 0;
+      padding-bottom: 2px;
+    }
+    .brand { grid-area: brand; }
+    .contact { grid-area: contact; }
+    nav { grid-area: nav; justify-content: space-between; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    nav a { font-size: .86rem; }
+  }
+</style>

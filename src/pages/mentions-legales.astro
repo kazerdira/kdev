@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, lienTel } from '../data/site';
+
+// The address and the "directeur de la publication" are left out on purpose (the owner's choice); see README.
+---
+
+<Base title="Mentions légales">
+  <section class="section">
+    <div class="shell texte">
+      <h1 class="title-lg">Mentions légales</h1>
+
+      <h2>Éditeur du site</h2>
+      <p>
+        {SITE.legal.raisonSociale}, {SITE.legal.statut.toLowerCase()}<br />
+        SIRET : {SITE.legal.siret}<br />
+        Contact : <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>{SITE.contact.telephone && (
+          <> · <a href={lienTel(SITE.contact.telephone)}>{SITE.contact.telephone}</a></>
+        )}
+      </p>
+
+      <h2>Hébergement</h2>
+      <p>
+        Firebase Hosting, service de Google Ireland Limited<br />
+        Gordon House, Barrow Street, Dublin 4, Irlande<br />
+        Téléphone : +353 1 543 1000
+      </p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Le formulaire de contact recueille votre nom, votre moyen de contact et votre message. Ces informations servent
+        uniquement à répondre à votre demande et à établir un devis. Elles nous parviennent par e-mail grâce à Web3Forms
+        (web3forms.com), un service d’envoi de formulaires. Elles ne sont ni vendues ni transmises à d’autres tiers, et sont
+        conservées au maximum trois ans après notre dernier échange.
+      </p>
+      <p>
+        Vous pouvez demander à consulter, corriger ou supprimer vos données en nous écrivant à <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>. Vous pouvez
+        aussi adresser une réclamation à la CNIL (cnil.fr).
+      </p>
+
+      <h2>Cookies</h2>
+      <p>Ce site ne dépose aucun cookie de suivi ni de publicité.</p>
+
+      <h2>Propriété intellectuelle</h2>
+      <p>
+        Les textes, visuels et captures d’écran de ce site appartiennent à {SITE.legal.raisonSociale} ou à leurs auteurs.
+        Les captures des projets clients sont publiées avec leur accord.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .texte { max-width: 760px; }
+  h1 { margin-bottom: 24px; }
+  h2 { margin-top: 32px; margin-bottom: 8px; font-size: 1.25rem; letter-spacing: -.02em; }
+  p { color: var(--muted); }
+  p + p { margin-top: 10px; }
+</style>

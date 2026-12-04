@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+
+const ETAPES = [
+  { titre: 'Un premier échange', texte: 'Un appel pour comprendre votre besoin. Pour une vitrine, nous venons prendre les mesures.' },
+  { titre: 'Un devis clair', texte: 'Le prix et le délai sont fixés avant de commencer, et vous les recevez sous 48 h.' },
+  { titre: 'Vous validez au fur et à mesure', texte: 'Vous voyez les écrans ou les visuels avant la livraison. Nous ajustons avec vous.' },
+  { titre: 'Livraison et suivi', texte: 'Mise en ligne, installation ou pose, puis suivi : hébergement, sauvegardes et mises à jour.' },
+];
+---
+
+<section class="section section--tint">
+  <div class="shell layout">
+    <div class="info">
+      <h2 class="title-lg">De la première discussion au suivi.</h2>
+      <p class="lead" data-reveal>Un seul interlocuteur pendant la conception, la mise en ligne et après la livraison.</p>
+      <a class="button button--secondary" href="#contact" data-reveal>Discuter de votre projet <Icon name="arrow" size={18} /></a>
+    </div>
+    <ol class="steps" data-stagger="0.12">
+      {ETAPES.map((e, i) => (
+        <li>
+          <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3>{e.titre}</h3>
+            <p>{e.texte}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(26px, 6vw, 88px); }
+  .info { display: grid; gap: 16px; align-content: start; justify-items: start; }
+  .info .button { margin-top: 8px; }
+  .steps { display: grid; padding: 0; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid #cadaf1; }
+  .steps li:first-child { padding-top: 6px; border-top: 0; }
+  .steps span { color: var(--blue-hover); font: 650 .95rem/1.6 var(--font-display); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.15rem; letter-spacing: -.016em; }
+  .steps p { margin-top: 4px; color: var(--muted); font-size: .93rem; max-width: 54ch; }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,207 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Capture from '../../components/Capture.astro';
+import ProjetCarte from '../../components/ProjetCarte.astro';
+import Contact from '../../components/Contact.astro';
+import BotTelegram from '../../components/interactif/BotTelegram.astro';
+import DemoCommande from '../../components/interactif/DemoCommande.astro';
+import { PROJETS, type Projet } from '../../data/projets';
+import { offreParId } from '../../data/offres';
+
+export function getStaticPaths() {
+  return PROJETS.map((projet) => ({ params: { slug: projet.slug }, props: { projet } }));
+}
+
+interface Props { projet: Projet }
+const { projet } = Astro.props;
+const [principale, ...autres] = projet.captures;
+// With a live demo on top, every real capture goes to the gallery below it.
+const galerie = projet.demo ? projet.captures : autres;
+const offres = projet.offres.map(offreParId);
+const suivants = PROJETS.filter((p) => p.slug !== projet.slug).slice(0, 3);
+const barre = projet.lien ? new URL(projet.lien.href).hostname.replace(/^www\./, '') : projet.titre;
+---
+
+<Base title={projet.titre} description={projet.resume} apercu={principale.src}>
+  <article>
+    <header class="hero aurora">
+      <div class="shell">
+        <a class="retour text-link" href="/realisations/" data-reveal><Icon name="back" size={16} /> Toutes les réalisations</a>
+        <p class="offres" data-reveal>
+          {offres.map((o, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={o.href}>{o.nom}</a></>)}
+        </p>
+        <h1 class="title-xl" data-split="non" data-reveal>
+          {projet.icone && <Image src={projet.icone} alt="" width={56} height={56} />}
+          {projet.titre}
+        </h1>
+        <p class="lead" data-reveal data-delay="0.15">{projet.resume}</p>
+        <div class="en-service" data-reveal data-delay="0.25">
+          <span><span class="pastille" aria-hidden="true"></span> {projet.enService}</span>
+          {projet.lien && (
+            <a class="button button--primary" href={projet.lien.href} rel="noopener">{projet.lien.label} <Icon name="external" size={17} /></a>
+          )}
+        </div>
+      </div>
+    </header>
+
+    {projet.demo === 'bots' ? (
+      <section class="section section--nuit demo" aria-labelledby="demo-titre">
+        <div class="shell">
+          <div class="section-head demo-head">
+            <p class="eyebrow eyebrow--caps">Démo interactive</p>
+            <h2 id="demo-titre" class="title-lg">Touchez les boutons, <span class="accent">le bot répond.</span></h2>
+            <p class="lead">Les mêmes boutons et les mêmes réponses que les vrais bots, avec des chiffres d’exemple.</p>
+          </div>
+          <div class="telephones">
+            <figure data-reveal="scale">
+              <BotTelegram bot="restaurant" />
+              <figcaption><strong>Le bot d’un restaurant</strong> Celui de Chez Feroudj, sous le nom d’une enseigne d’exemple : ventes, commandes en cours, écrans, sauvegarde chiffrée.</figcaption>
+            </figure>
+            <figure data-reveal="scale" data-delay="0.15">
+              <BotTelegram bot="scolara" />
+              <figcaption><strong>Scolara ops</strong> La console d’exploitation : état de la plateforme, inscriptions à valider, sauvegardes, santé des serveurs.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    ) : projet.demo === 'restaurant' ? (
+      <section class="section section--nuit demo" aria-labelledby="demo-titre">
+        <div class="shell">
+          <div class="section-head demo-head">
+            <p class="eyebrow eyebrow--caps">Démo interactive</p>
+            <h2 id="demo-titre" class="title-lg">Une commande, <span class="accent">du panier au comptoir.</span></h2>
+            <p class="lead">Le parcours tel qu’il tourne au restaurant, montré avec Braise, une enseigne d’exemple.</p>
+          </div>
+          <div data-reveal="scale"><DemoCommande /></div>
+          <div class="bot-patron">
+            <div class="bot-texte" data-reveal>
+              <h3 class="title-md">Et pour les patrons, un bot.</h3>
+              <p class="lead">Ventes du jour, commandes en cours, état des écrans et sauvegarde chiffrée, sur Telegram. Touchez les boutons : il répond comme en service, sous un nom et avec des chiffres d’exemple.</p>
+            </div>
+            <div class="bot-tel" data-reveal="scale"><BotTelegram bot="restaurant" /></div>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <div class="shell principale">
+        <figure class:list={['cadre', `cadre--${principale.cadre}`]} data-reveal="clip">
+          <Capture capture={principale} barre={barre} eager sizes="(max-width: 960px) 100vw, 1100px" />
+          {principale.legende && <figcaption>{principale.legende}</figcaption>}
+        </figure>
+      </div>
+    )}
+
+    <section class="section">
+      <div class="shell details">
+        <div data-reveal>
+          <h2 class="title-md">{projet.contexteTitre}</h2>
+          <p class="contexte">{projet.contexte}</p>
+          <h2 class="title-md techno-titre">Technologies</h2>
+          <p class="technos">{projet.technologies.join(' · ')}</p>
+        </div>
+        <div>
+          <h2 class="title-md" data-reveal>Ce que nous avons réalisé</h2>
+          <ul class="checklist" data-stagger="0.07">
+            {projet.realise.map((r) => <li><Icon name="check" size={18} /> <span>{r}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {galerie.length > 0 && (
+      <section class="section section--tint">
+        <div class="shell">
+          <h2 class="title-md galerie-titre" data-reveal>{projet.demo ? 'Les vrais écrans' : 'En images'}</h2>
+          <div class="galerie" data-stagger="0.1">
+            {galerie.map((c) => (
+              <figure class:list={['cadre', `cadre--${c.cadre}`]}>
+                <a href={c.src.src} aria-label={`Agrandir : ${c.legende ?? c.alt}`}>
+                  <Capture capture={c} barre={barre} sizes="(max-width: 760px) 100vw, 45vw" />
+                </a>
+                {c.legende && <figcaption>{c.legende}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <section class="section">
+    <div class="shell">
+      <div class="section-head section-head--split">
+        <h2 class="title-lg">Un projet du même genre ?</h2>
+        <div class="actions" data-reveal>
+          {offres.map((o, i) => (
+            <a class:list={['button', i === 0 ? 'button--primary' : 'button--secondary']} href={o.href}>{o.nom} <Icon name="arrow" size={17} /></a>
+          ))}
+        </div>
+      </div>
+      <h2 class="title-md suivants-titre" data-reveal>Autres réalisations</h2>
+      <div class="grille" data-stagger="0.1">{suivants.map((p) => <ProjetCarte projet={p} />)}</div>
+    </div>
+  </section>
+
+  <Contact sujet={projet.offres[0]} />
+</Base>
+
+<style>
+  .hero { padding-block: clamp(32px, 5vw, 72px) clamp(28px, 4vw, 48px); background: radial-gradient(ellipse at 75% 0%, #e9f1ffcc, #ffffff99 62%); }
+  .hero .shell { display: grid; gap: 16px; justify-items: start; }
+  .retour { font-size: .86rem; }
+  .offres { color: var(--blue); font-size: .74rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .offres a { color: inherit; text-decoration: none; }
+  .offres a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  h1 { display: flex; align-items: center; gap: 14px; font-size: clamp(2.4rem, 5.6vw, 4.2rem); }
+  h1 :global(img) { border-radius: 12px; }
+  .en-service { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+  .en-service > span { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: .92rem; }
+  /* "In service" light, pulsing like a live status. */
+  .pastille { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #1fa45a; }
+  .pastille::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #1fa45a; animation: vivant 2s ease-out infinite; }
+  @keyframes vivant { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+  .demo-head { justify-items: center; text-align: center; }
+  .demo-head .lead { margin-inline: auto; }
+  .telephones { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 6vw, 88px); }
+  .telephones figure { display: grid; gap: 18px; justify-items: center; width: min(100%, 340px); margin: 0; }
+  .telephones figcaption { color: var(--night-muted); font-size: .9rem; text-align: center; }
+  .telephones figcaption strong { display: block; margin-bottom: 2px; color: #fff; font: 700 1.1rem/1.3 var(--font-display); }
+
+  .bot-patron { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(28px, 6vw, 96px); margin-top: clamp(56px, 8vw, 104px); }
+  .bot-texte { display: grid; gap: 14px; }
+  .bot-texte h3 { color: #fff; }
+  .bot-tel { display: grid; justify-items: center; }
+  @media (max-width: 760px) { .bot-patron { grid-template-columns: minmax(0, 1fr); } }
+
+  .cadre { margin: 0; }
+  .cadre figcaption { margin-top: 10px; color: var(--muted); font-size: .84rem; }
+  .principale .cadre--telephone { width: min(320px, 70%); margin-inline: auto; }
+  .principale .cadre--image, .principale .cadre--ecran { max-width: 1100px; margin-inline: auto; }
+
+  .details { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 6vw, 88px); }
+  .contexte { margin-top: 12px; color: var(--muted); font-size: 1.02rem; max-width: 52ch; }
+  .techno-titre { margin-top: 32px; margin-bottom: 8px; font-size: 1.15rem; }
+  .technos { color: var(--ink); font: 500 .95rem/1.7 var(--font-mono); }
+  .details .checklist { margin-top: 14px; }
+
+  .galerie-titre { margin-bottom: 24px; }
+  .galerie { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: clamp(16px, 2.4vw, 28px); align-items: start; }
+  .galerie .cadre--ecran, .galerie .cadre--image { grid-column: span 2; }
+  .galerie a { display: block; transition: transform .5s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .galerie a:hover { transform: translateY(-6px) rotate(-.6deg); } }
+
+  .suivants-titre { margin-bottom: 20px; }
+  .grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+
+  @media (max-width: 960px) {
+    .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .details { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grille { grid-template-columns: minmax(0, 1fr); }
+    .galerie .cadre--ecran, .galerie .cadre--image { grid-column: auto; }
+  }
+</style>

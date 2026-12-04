@@ -1,0 +1,98 @@
+---
+// E-mail signature for contact@rexlys.fr: open https://rexlys.fr/signature/, click "Copier", paste it into the
+// webmail (Préférences → Signatures, format HTML). Not linked from the site and not indexed.
+// Inline styles and a table only: that is all e-mail software reliably keeps.
+import { SITE, lienTel } from '../data/site';
+const domaine = new URL(Astro.site!).host;
+const icone = new URL('/signature/rexlys-icone.png', Astro.site).href;
+const lien = `https://${domaine}`;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Signature e-mail · {SITE.nom}</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  </head>
+  <body>
+    <main>
+      <h1>Signature e-mail</h1>
+      <p>Cliquez sur « Copier », puis collez dans le webmail : <b>Préférences → Signatures → Nouvelle signature</b>, format <b>HTML</b>.</p>
+      <div class="cadre">
+        <div id="signature">
+          <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#11203a;">
+            <tr>
+              <td style="padding:0 12px 0 0;vertical-align:middle;">
+                <a href={lien} style="text-decoration:none;"><img src={icone} width="58" height="58" alt={SITE.nom} style="display:block;border:0;" /></a>
+              </td>
+              <td style="padding:0 0 0 14px;vertical-align:middle;border-left:2px solid #1849dc;">
+                <div style="font-size:17px;font-weight:bold;line-height:22px;color:#11203a;">{SITE.nom}<span style="color:#1849dc;">.</span></div>
+                <div style="font-size:13px;line-height:19px;color:#4e607d;">Studio numérique</div>
+                <div style="font-size:12px;line-height:18px;color:#4e607d;">Logiciels &amp; applications · Commerces &amp; restaurants · Vitrines &amp; visuels</div>
+                <div style="font-size:13px;line-height:20px;">
+                  <a href={lien} style="color:#1849dc;text-decoration:none;font-weight:bold;">{domaine}</a>
+                  <span style="color:#9aa7bd;"> · </span>
+                  <a href={`mailto:${SITE.contact.email}`} style="color:#1849dc;text-decoration:none;">{SITE.contact.email}</a>
+                  {SITE.contact.telephone && (
+                    <>
+                      <span style="color:#9aa7bd;"> · </span>
+                      <a href={lienTel(SITE.contact.telephone)} style="color:#1849dc;text-decoration:none;">{SITE.contact.telephone}</a>
+                    </>
+                  )}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <button type="button" id="copier">Copier la signature</button>
+      <p class="aide" id="etat" role="status"></p>
+      <h2>Sur le téléphone (application Gmail)</h2>
+      <p>L’application n’accepte que du texte : Paramètres → contact@rexlys.fr → Signature mobile, puis collez :</p>
+      <pre id="texte">{`${SITE.nom}
+Studio numérique
+${domaine} · ${SITE.contact.email}${SITE.contact.telephone ? ` · ${SITE.contact.telephone}` : ''}`}</pre>
+    </main>
+  </body>
+</html>
+
+<script>
+  // Copies the signature as formatted HTML (with a plain-text fallback), the way the webmail expects it.
+  const bouton = document.getElementById('copier')!;
+  const etat = document.getElementById('etat')!;
+  const signature = document.getElementById('signature')!;
+  bouton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([signature.innerHTML], { type: 'text/html' }),
+          'text/plain': new Blob([document.getElementById('texte')!.textContent ?? ''], { type: 'text/plain' }),
+        }),
+      ]);
+      etat.textContent = 'Copiée. Collez-la maintenant dans le webmail.';
+    } catch {
+      // Fallback: select it so Ctrl+C copies it.
+      const plage = document.createRange();
+      plage.selectNodeContents(signature);
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(plage);
+      etat.textContent = 'Sélectionnée : appuyez sur Ctrl+C pour la copier.';
+    }
+  });
+</script>
+
+<style>
+  body { margin: 0; background: #eef2f9; color: #11203a; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  h2 { margin: 36px 0 6px; font-size: 1.1rem; }
+  p { margin: 0 0 16px; color: #4e607d; }
+  .cadre { padding: 24px; border: 1px solid #d5ddea; border-radius: 14px; background: #fff; }
+  button { margin-top: 14px; padding: 11px 18px; border: 0; border-radius: 10px; background: #1849dc; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1237b0; }
+  .aide { margin-top: 10px; min-height: 1.5em; color: #1849dc; font-weight: 600; }
+  pre { padding: 14px; border-radius: 10px; background: #fff; border: 1px solid #d5ddea; font-size: .9rem; white-space: pre-wrap; }
+</style>

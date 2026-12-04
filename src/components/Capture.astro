@@ -1,0 +1,76 @@
+---
+// A screenshot in its frame: a browser window, a phone, or a plain rounded picture.
+import { Image } from 'astro:assets';
+import type { Capture } from '../data/projets';
+
+interface Props {
+  capture: Capture;
+  /** Text in the browser bar (screen frame only). */
+  barre?: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { capture, barre, sizes = '(max-width: 760px) 100vw, 50vw', eager = false, class: className } = Astro.props;
+const label = capture.barre ?? barre;
+const w = capture.src.width;
+const widths = [320, 480, 640, 960, 1366].filter((x) => x < w).concat(w);
+---
+
+<div class:list={['capture', `capture--${capture.cadre}`, className]}>
+  {capture.cadre === 'ecran' && (
+    <div class="bar" aria-hidden="true">
+      <span class="lights"><i /><i /><i /></span>
+      <span class="url">{label}</span>
+    </div>
+  )}
+  <Image
+    src={capture.src}
+    alt={capture.alt}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+</div>
+
+<style>
+  .capture { overflow: hidden; background: var(--paper); }
+  .capture img { width: 100%; height: auto; }
+
+  .capture--ecran {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 10px;
+    border-bottom: 1px solid #d5e1f5;
+    background: #f5f9ff;
+    color: #3d5275;
+    font: 600 .66rem/1.2 var(--font-body);
+    text-align: center;
+  }
+  .lights { display: flex; gap: 4px; }
+  .lights i { width: 6px; height: 6px; border-radius: 50%; background: #9ab9ec; }
+  .lights i:nth-child(2) { background: #b2c8ec; }
+  .lights i:nth-child(3) { background: #c8d7ef; }
+
+  .capture--telephone {
+    border: clamp(4px, .6vw, 6px) solid #172741;
+    border-radius: clamp(16px, 2.4vw, 26px);
+    background: #16243e;
+    box-shadow: 0 19px 26px -12px #1c355d85, 0 0 0 1px #557aac60;
+  }
+
+  .capture--image {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+  }
+</style>
